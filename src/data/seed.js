@@ -1,0 +1,56 @@
+export const STORAGE_KEY = 'chomay_market_demo_v1'
+
+export const initialData = {
+  users: [
+    {
+      id: 'user-admin-001',
+      name: 'Quản trị viên',
+      email: 'admin@chomay.local',
+      password: 'Admin123!',
+      phone: '0900000000',
+      role: 'admin',
+      isSeller: false,
+      shop: null,
+      createdAt: '2026-01-01T08:00:00.000Z',
+    },
+    {
+      id: 'user-buyer-001',
+      name: 'Nguyễn Minh Anh',
+      email: 'buyer@chomay.local',
+      password: 'Buyer123!',
+      phone: '0912345678',
+      role: 'user',
+      isSeller: false,
+      shop: null,
+      createdAt: '2026-01-05T08:00:00.000Z',
+    },
+    {
+      id: 'user-seller-001',
+      name: 'Trần Gia Hân',
+      email: 'seller@chomay.local',
+      password: 'Seller123!',
+      phone: '0987654321',
+      role: 'user',
+      isSeller: true,
+      shop: {
+        name: 'Nhà Hân Studio',
+        description: 'Những món đồ nhỏ xinh cho cuộc sống mỗi ngày.',
+        createdAt: '2026-01-10T08:00:00.000Z',
+      },
+      createdAt: '2026-01-08T08:00:00.000Z',
+    },
+  ],
+  products: [
+    { id: 'p-001', sellerId: 'user-seller-001', name: 'Túi tote canvas tối giản', category: 'Thời trang', price: 129000, stock: 32, sold: 18, status: 'active', image: 'https://images.unsplash.com/photo-1590870622742-5c7b5d2d4f1b?auto=format&fit=crop&w=900&q=85', description: 'Túi tote canvas dày dặn, kiểu dáng tối giản, phù hợp đi học và đi làm.' },
+    { id: 'p-002', sellerId: 'user-seller-001', name: 'Bình giữ nhiệt Pastel 500ml', category: 'Tiêu dùng', price: 189000, stock: 24, sold: 31, status: 'active', image: 'https://images.unsplash.com/photo-1602143407151-7111542de6e8?auto=format&fit=crop&w=900&q=85', description: 'Bình giữ nhiệt nhỏ gọn, nắp kín và dễ mang theo trong ngày.' },
+    { id: 'p-003', sellerId: 'user-seller-001', name: 'Sổ tay giấy kraft', category: 'Tiêu dùng', price: 59000, stock: 80, sold: 42, status: 'active', image: 'https://images.unsplash.com/photo-1531346878377-a5be20888e57?auto=format&fit=crop&w=900&q=85', description: 'Sổ tay bìa kraft, giấy viết mịn, phù hợp ghi chú và lên kế hoạch.' },
+    { id: 'p-004', sellerId: 'user-seller-001', name: 'Đèn bàn decor mini', category: 'Điện tử', price: 249000, stock: 12, sold: 9, status: 'active', image: 'https://images.unsplash.com/photo-1507473885765-e6ed057f782c?auto=format&fit=crop&w=900&q=85', description: 'Đèn bàn thiết kế gọn gàng, tạo ánh sáng ấm cho góc làm việc.' },
+    { id: 'p-005', sellerId: 'user-seller-001', name: 'Ốp điện thoại trong suốt', category: 'Điện tử', price: 79000, stock: 45, sold: 53, status: 'active', image: 'https://images.unsplash.com/photo-1601593346740-925612772716?auto=format&fit=crop&w=900&q=85', description: 'Ốp trong suốt, thiết kế mỏng nhẹ và dễ phối phụ kiện.' },
+    { id: 'p-006', sellerId: 'user-seller-001', name: 'Bộ cốc sứ men mờ', category: 'Tiêu dùng', price: 159000, stock: 16, sold: 14, status: 'active', image: 'https://images.unsplash.com/photo-1514228742587-6b1558fcca3d?auto=format&fit=crop&w=900&q=85', description: 'Bộ cốc sứ men mờ gồm hai cốc, phù hợp sử dụng hằng ngày.' },
+    { id: 'p-007', sellerId: 'user-seller-001', name: 'Túi đựng mỹ phẩm mini', category: 'Mỹ phẩm', price: 99000, stock: 0, sold: 27, status: 'hidden', image: 'https://images.unsplash.com/photo-1596462502278-27bfdc403348?auto=format&fit=crop&w=900&q=85', description: 'Túi nhỏ gọn giúp sắp xếp mỹ phẩm và vật dụng cá nhân.' },
+    { id: 'p-008', sellerId: 'user-seller-001', name: 'Giá đỡ điện thoại gấp gọn', category: 'Điện tử', price: 69000, stock: 55, sold: 36, status: 'active', image: 'https://images.unsplash.com/photo-1586953208448-b95a79798f07?auto=format&fit=crop&w=900&q=85', description: 'Giá đỡ chắc chắn, có thể gấp lại và mang đi tiện lợi.' },
+  ],
+  orders: [],
+  carts: {},
+  currentUserId: null,
+}
