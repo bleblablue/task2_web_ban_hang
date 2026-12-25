@@ -19,7 +19,7 @@ final class Database{
                 'Database configuration not found');
         }
         // đọc cấu hình env
-        $config=parse_int_file( // chuyển nội dung ini thành mang php
+        $config=parse_ini_file( // chuyển nội dung ini thành mang php
             $envPath,
             false,
             INI_SCANNER_RAW // giữ nguyên giá trị không tự động chuyển đổi một số kiểu dữ liệu

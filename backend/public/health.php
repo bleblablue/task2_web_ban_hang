@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1); //endpoint kiểm tra backend có truy cập được db không
 // nạp class db
-require_once dirname(__DIR__).'/src/Config/Databse.php';
+require_once dirname(__DIR__) . '/src/Config/Database.php';
 //reponse là json
 header('Content-Type: application/json; charset=utf-8');
 // không cho trình duyệt lưu bản sao reponse vào cache (bộ nhơs đệm)
