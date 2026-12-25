@@ -1,5 +1,5 @@
 <?php
-declare(strict_type=1);
+declare(strict_types=1);
 
 //khai báo class database quản lý kết nối sql
 // controller service sẽ dùng class này
