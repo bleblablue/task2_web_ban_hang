@@ -1,199 +1,85 @@
 # Chợ Mây — Website bán hàng
 
-> Dự án website thương mại điện tử phục vụ học tập và thực hành phát triển phần mềm an toàn trong CLB Security.
+Dự án website thương mại điện tử của CLB Security. Mục tiêu là xây dựng các chức năng bán hàng cơ bản đồng thời thực hành **Secure by Design**: kiểm soát dữ liệu đầu vào, bảo vệ tài khoản, chống SQL Injection và ngăn leo thang đặc quyền.
 
-**Trạng thái:** Đang phát triển — frontend demo đã có; backend PHP + MySQL đang được triển khai từng phần. Chưa phải hệ thống production và chưa nên sử dụng với dữ liệu/tài khoản thật.
+**Trạng thái:** Frontend demo đã có; backend PHP + MySQL đang phát triển. Frontend chưa tích hợp hoàn chỉnh với backend, chưa dùng cho dữ liệu thật.
 
----
+## Công nghệ
 
-## 1. Giới thiệu
+- Frontend: React 18, Vite, React Router.
+- Backend: PHP, PDO.
+- Database: MySQL, InnoDB.
+- Trao đổi dữ liệu: HTTP/JSON (đang triển khai).
 
-Chợ Mây là nền tảng bán hàng trực tuyến hướng tới mô hình nhiều vai trò: khách truy cập, người mua, người bán và quản trị viên. Dự án được phát triển theo hướng ưu tiên bảo mật: phân tách Controller/Service/Database, kiểm tra dữ liệu ở server, hạn chế quyền truy cập database và thiết kế API có xác thực/phân quyền.
+## Đã làm được
 
-Hiện tại frontend và backend chưa được tích hợp hoàn chỉnh. Frontend vẫn có chế độ dữ liệu demo trong `localStorage`; backend đã có nền tảng kết nối MySQL và xử lý đăng ký tài khoản.
+### Chức năng
 
-## 2. Công nghệ
+- Frontend có trang chủ, danh mục, tìm kiếm, chi tiết sản phẩm.
+- Có luồng demo cho người mua: hồ sơ, giỏ hàng, đặt hàng và xem đơn.
+- Có giao diện demo cho người bán: dashboard, quản lý sản phẩm và đơn hàng.
+- Có giao diện demo quản trị: xem sản phẩm, đơn hàng và quản lý thành viên.
+- Đã thiết kế schema MySQL cho users, stores, categories, products, orders và order_items.
+- Backend đã có kết nối PHP–MySQL bằng PDO, endpoint kiểm tra kết nối DB, helper JSON response và luồng xử lý đăng ký qua Controller/Service.
 
-| Thành phần | Công nghệ |
+> Các chức năng mua hàng, seller và admin hiện vẫn chủ yếu là frontend mock/localStorage. Backend thực tế mới đang triển khai, không nên nhầm giao diện demo với API đã hoàn thiện.
+
+## Bảo mật đã triển khai
+
+Các biện pháp dưới đây đã có trong mã nguồn backend hiện tại, chủ yếu ở luồng đăng ký và kết nối database.
+
+| Rủi ro / lỗi bảo mật | Cách đã xử lý |
 |---|---|
-| Frontend | React 18, Vite, React Router |
-| Giao diện | CSS responsive, Lucide React |
-| Backend | PHP, PDO |
-| Database | MySQL, InnoDB, utf8mb4 |
-| Giao tiếp | HTTP API, JSON (đang triển khai) |
-| Cấu hình bí mật | Biến môi trường trong `backend/.env` |
+| **SQL Injection** | Sử dụng PDO Prepared Statements, truyền dữ liệu qua parameter binding thay vì nối trực tiếp input vào câu SQL. Áp dụng cho truy vấn kiểm tra email và INSERT user. |
+| **Privilege Escalation / Mass Assignment** | Khi đăng ký, backend cố định role là `buyer` trong câu INSERT, không lấy role từ request. Người dùng không thể tự gửi `role=admin` để tạo tài khoản quản trị. |
+| **Type Juggling / Input Type Confusion** | Bật `strict_types=1` và kiểm tra kiểu dữ liệu đầu vào. Các trường email, password, full_name và phone phải là string; JSON root phải là object, không chấp nhận array thay thế. |
+| **Đăng ký email trùng** | Chuẩn hóa email về chữ thường, kiểm tra email đã tồn tại và bắt lỗi unique constraint MySQL (duplicate entry) để xử lý trường hợp hai request đăng ký đồng thời. |
+| **Mật khẩu lưu plaintext** | Dùng `password_hash()` với `PASSWORD_BCRYPT`, cost 12; database lưu `password_hash`, không lưu mật khẩu gốc. |
+| **Input Validation** | Kiểm tra định dạng email, độ dài mật khẩu, họ tên, UTF-8 và định dạng số điện thoại trước khi truy vấn/lưu DB. |
+| **Request không hợp lệ / quá lớn** | Chỉ nhận POST và Content-Type JSON; kiểm tra JSON hợp lệ, yêu cầu JSON object, kiểm tra Content-Length và kích thước body thực tế. |
+| **Information Disclosure qua lỗi DB** | Lỗi kỹ thuật được ghi server log; response cho client trả thông báo chung, không trả SQL error/stack trace. |
+| **Lạm dụng quyền DB** | Backend dùng tài khoản MySQL riêng thay vì root; cấu hình PDO tắt emulate prepares để sử dụng prepared statement native. |
+| **Cache dữ liệu nhạy cảm** | JSON response helper đặt `Cache-Control: no-store`. |
 
-## 3. Tính năng sản phẩm
+### Bảo mật ở frontend demo
 
-### Khách truy cập
-- Xem trang chủ, danh mục, danh sách và chi tiết sản phẩm.
-- Tìm kiếm và sắp xếp sản phẩm.
-- Đăng ký và đăng nhập trên giao diện demo.
+- Có kiểm tra ảnh PNG ở trình duyệt (MIME, phần mở rộng, chữ ký file, khả năng giải mã và giới hạn dung lượng).
+- Kiểm tra frontend có thể bị bypass bằng cách gửi request trực tiếp. Backend vẫn phải xác thực và kiểm tra file độc lập.
+- Role/route guard và dữ liệu localStorage chỉ phục vụ demo, **không phải ranh giới bảo mật**.
 
-### Người mua
-- Quản lý thông tin hồ sơ cơ bản.
-- Thêm sản phẩm vào giỏ, thay đổi số lượng.
-- Tạo đơn hàng mô phỏng và xem đơn hàng demo của tài khoản.
+## Còn thiếu / cần triển khai
 
-### Người bán
-- Dashboard thống kê cơ bản.
-- Thêm, sửa, ẩn/hiện sản phẩm.
-- Xem và cập nhật trạng thái đơn hàng mô phỏng có liên quan đến gian hàng.
+### Chức năng backend
+- [ ] Hoàn thiện router và kiểm thử API đăng ký end-to-end.
+- [ ] Đăng nhập, logout và xác thực session.
+- [ ] API hồ sơ người dùng và kích hoạt gian hàng.
+- [ ] API danh mục, sản phẩm và upload ảnh.
+- [ ] API giỏ hàng, đặt hàng, quản lý đơn và cập nhật trạng thái.
+- [ ] API quản trị thành viên/sản phẩm/đơn hàng.
+- [ ] Tích hợp frontend với API thật, thay thế localStorage mock.
 
-### Quản trị viên
-- Xem sản phẩm và đơn hàng trên giao diện demo.
-- Quản lý thành viên ở mức chức năng mô phỏng.
-- Không có luồng đăng ký admin công khai trong thiết kế.
+### Bảo mật
+- [ ] **Authentication:** triển khai login/logout, session ID an toàn, session rotation và timeout.
+- [ ] **Authorization:** kiểm tra quyền ở backend trên từng endpoint; kiểm tra quyền sở hữu sản phẩm/đơn hàng để chống IDOR/BOLA.
+- [ ] **CSRF:** bổ sung CSRF token cho request thay đổi trạng thái nếu sử dụng cookie session.
+- [ ] **Brute Force:** rate limiting, giới hạn đăng nhập sai và logging các lần đăng nhập bất thường.
+- [ ] **Upload Security:** kiểm tra nội dung file phía server, giới hạn dung lượng/kích thước ảnh, decode và re-encode; tạo tên file ngẫu nhiên và lưu ngoài web root.
+- [ ] **Business Logic:** server tự lấy giá/tồn kho từ DB, tính tổng tiền và tạo đơn trong transaction; không tin giá, tổng tiền, user_id hoặc seller_id do client gửi.
+- [ ] **Security Hardening:** HTTPS, CORS allowlist, security headers, quản lý secret và audit log.
+- [ ] **Security Testing:** kiểm thử SQL Injection, privilege escalation, IDOR, CSRF, XSS, brute force, upload bypass và race condition.
 
-**Lưu ý:** Các luồng trên hiện chủ yếu chạy bằng dữ liệu mock/localStorage của frontend. Không được hiểu là các chức năng đã được backend xác thực và lưu trữ an toàn.
+## Chạy dự án
 
-## 4. Các biện pháp bảo mật đã triển khai
-
-Phần này phân biệt biện pháp đã có trong mã nguồn với các yêu cầu bảo mật mới chỉ nằm trong thiết kế.
-
-### 4.1. Backend — đã có trong mã nguồn hiện tại
-
-| Biện pháp | Cách triển khai / mục tiêu |
-|---|---|
-| Strict typing | Dùng `declare(strict_types=1)` trong các thành phần PHP chính để giảm ép kiểu ngầm. |
-| Kiểm tra HTTP method | Endpoint đăng ký chỉ chấp nhận `POST`; method khác trả `405`. |
-| Kiểm tra Content-Type | Chỉ nhận `application/json` cho request đăng ký; loại bỏ tham số charset trước khi so sánh. |
-| Kiểm tra JSON | Dùng `json_decode` với `JSON_THROW_ON_ERROR`; từ chối JSON sai định dạng và JSON không phải object. |
-| Giới hạn request body | Có kiểm tra Content-Length và kích thước body thực tế trước khi xử lý. Cần rà soát lại hằng số giới hạn hiện tại để bảo đảm đúng mức dự kiến. |
-| Input validation | Kiểm tra kiểu và định dạng email, mật khẩu, họ tên, số điện thoại; giới hạn độ dài và kiểm tra UTF-8 cho họ tên. |
-| Password hashing | Dùng `password_hash()` với `PASSWORD_BCRYPT`, cost 12; không lưu mật khẩu dạng plaintext trong bảng users. |
-| SQL Injection mitigation | Dùng PDO Prepared Statements và bind tham số thay vì ghép dữ liệu đầu vào trực tiếp vào SQL. |
-| Giảm rủi ro type juggling | Kiểm tra kiểu dữ liệu đầu vào, đặc biệt các trường email/password/name/phone phải là chuỗi. |
-| Chống đăng ký trùng email | Kiểm tra email đã tồn tại và xử lý thêm lỗi unique constraint của database để tránh race condition. |
-| Ngăn tự nâng quyền khi đăng ký | Trường role được cố định thành `buyer` ở câu INSERT; không lấy role từ request đăng ký. |
-| Giảm lộ thông tin lỗi | Controller ghi lỗi kỹ thuật vào server log và chỉ trả thông báo lỗi chung `Internal server error` cho client. |
-| Chuẩn hóa response | Có helper trả JSON với HTTP status code, `Content-Type` và `Cache-Control: no-store`. |
-| Tách tầng xử lý | Controller xử lý HTTP; AuthService xử lý validation/nghiệp vụ; Database quản lý kết nối PDO. Service nhận PDO qua dependency injection. |
-| Hạn chế quyền DB | Thiết kế sử dụng tài khoản MySQL riêng cho ứng dụng thay vì dùng root; tài khoản ứng dụng chỉ nên có quyền cần thiết trên database của dự án. |
-
-### 4.2. Database — đã có trong schema
-
-- Bảng người dùng lưu `password_hash`, không thiết kế cột lưu mật khẩu gốc.
-- Email có ràng buộc UNIQUE.
-- Role và trạng thái tài khoản được giới hạn bằng ENUM.
-- Có ràng buộc UNIQUE trên `admin_slot` được sinh từ role nhằm giới hạn tối đa một tài khoản admin.
-- Có khóa ngoại giữa users, stores, products, orders và order_items.
-- Có CHECK cho giá sản phẩm không âm và số lượng sản phẩm trong đơn lớn hơn 0.
-- Dùng InnoDB và utf8mb4.
-
-### 4.3. Frontend demo — giới hạn cần hiểu đúng
-
-- Có kiểm tra ảnh PNG ở phía trình duyệt: phần mở rộng, MIME, chữ ký PNG, khả năng giải mã/vẽ lại ảnh và giới hạn dung lượng.
-- Đây chỉ là kiểm tra hỗ trợ trải nghiệm người dùng, **không phải biện pháp bảo mật đủ tin cậy** vì có thể gửi request trực tiếp để bỏ qua frontend.
-- Route guard và role trong React chỉ phục vụ điều hướng giao diện. Không thể dùng chúng làm cơ chế phân quyền thật.
-- Dữ liệu demo và mật khẩu demo được lưu trong localStorage. Không dùng tài khoản/mật khẩu thật và không triển khai chế độ demo như một hệ thống production.
-
-## 5. Những phần bảo mật còn thiếu / cần hoàn thiện
-
-Các nội dung dưới đây là TODO, không được xem là đã triển khai hoàn chỉnh:
-
-- [ ] Hoàn thiện đăng nhập, logout và xác thực người dùng.
-- [ ] Session phía server; cookie `HttpOnly`, `Secure` khi dùng HTTPS, `SameSite` phù hợp; session ID rotation và timeout.
-- [ ] CSRF protection cho các request thay đổi trạng thái nếu dùng cookie-based authentication.
-- [ ] Authorization tại từng endpoint: buyer, seller, admin; kiểm tra quyền sở hữu sản phẩm/đơn hàng ở backend.
-- [ ] Chặn mass assignment: không nhận role, user_id, seller_id, giá hoặc trạng thái đặc quyền từ client nếu không được phép.
-- [ ] Hoàn thiện API đăng ký/đăng nhập và tích hợp frontend với backend.
-- [ ] Rate limiting / chống brute force cho đăng nhập và đăng ký; cân nhắc lockout hoặc backoff và logging phù hợp.
-- [ ] Rà soát chính sách mật khẩu, quy trình đổi/đặt lại mật khẩu và xác minh email.
-- [ ] Server-side validation cho mọi endpoint; thống nhất schema và mã lỗi.
-- [ ] Upload ảnh an toàn phía server: kiểm tra nội dung file, giới hạn dung lượng/kích thước ảnh, giải mã và re-encode; tên file ngẫu nhiên; lưu ngoài web root hoặc object storage.
-- [ ] Tạo đơn hàng bằng transaction; server tự truy vấn giá/tồn kho, tính tổng tiền và cập nhật kho có kiểm soát.
-- [ ] Cấu hình HTTPS, CORS allowlist, security headers và quản lý secret an toàn.
-- [ ] Logging/audit cho đăng nhập, thay đổi quyền, quản trị và các thao tác nhạy cảm; tránh ghi mật khẩu, session token hoặc secret.
-- [ ] Kiểm thử bảo mật: SQL injection, mass assignment/privilege escalation, IDOR, CSRF, XSS, brute force, upload validation và race condition.
-- [ ] Rà soát lỗi cú pháp, exception handling và chạy test tự động trước khi triển khai.
-
-## 6. Tiến độ hiện tại
-
-Cập nhật theo mã nguồn và commit trên nhánh `main` tại ngày **27/12/2026**.
-
-### Đã hoàn thành / đã có trong repository
-- [x] Dựng frontend React + Vite, giao diện responsive và các trang theo vai trò demo.
-- [x] Luồng mua hàng, giỏ hàng, seller và admin ở chế độ mock/localStorage.
-- [x] Thiết kế schema MySQL cho users, stores, categories, products, orders và order_items.
-- [x] Tạo cấu hình kết nối PHP–MySQL bằng PDO và đọc cấu hình từ `backend/.env`.
-- [x] Có endpoint health check để kiểm tra backend có kết nối database hay không.
-- [x] Có helper chuẩn hóa JSON response.
-- [x] Có AuthService xử lý đăng ký: validate dữ liệu, kiểm tra email, hash mật khẩu và insert user mặc định role buyer.
-- [x] Có AuthController nhận request JSON, kiểm tra method/content type/body và trả response theo trạng thái HTTP.
-- [x] Có tài liệu API contract định hướng tích hợp frontend/backend.
-
-### Đang triển khai
-- [ ] Hoàn thiện và kiểm thử luồng đăng ký end-to-end.
-- [ ] Hoàn thiện router/front controller và chuẩn hóa endpoint API.
-- [ ] Xây dựng đăng nhập, logout và session.
-- [ ] Kết nối các màn hình frontend với API thật thay cho mock/localStorage.
-
-### Chưa triển khai hoặc chưa xác nhận hoàn thành
-- [ ] API sản phẩm, danh mục, gian hàng.
-- [ ] API giỏ hàng và đơn hàng; transaction, kiểm tra tồn kho.
-- [ ] API quản trị và kiểm tra quyền ở server.
-- [ ] Upload ảnh sản phẩm ở backend.
-- [ ] CSRF, rate limiting, audit log và security headers.
-- [ ] Test tự động, kiểm thử bảo mật và triển khai production.
-
-## 7. Cấu trúc thư mục
-
-```text
-.
-├── backend/
-│   ├── public/
-│   │   └── health.php
-│   └── src/
-│       ├── Config/
-│       │   └── Database.php
-│       ├── Controllers/
-│       │   └── AuthController.php
-│       ├── Helpers/
-│       │   └── Response.php
-│       └── Services/
-│           └── AuthService.php
-├── docs/
-│   └── API_CONTRACT.md
-├── sql/
-│   ├── task2.sql
-│   └── tk_php.sql
-├── src/
-│   ├── components/
-│   ├── context/
-│   ├── data/
-│   ├── pages/
-│   └── services/
-├── index.html
-├── package.json
-└── README.md
-```
-
-## 8. Cài đặt và chạy frontend
-
-Yêu cầu Node.js và npm.
+### Frontend
 
 ```bash
 npm install
 npm run dev
 ```
 
-Mở địa chỉ Vite hiển thị trong terminal (thường là `http://localhost:5173`).
+### Backend
 
-Build production frontend:
-
-```bash
-npm run build
-npm run preview
-```
-
-## 9. Cấu hình và chạy backend
-
-Yêu cầu PHP có extension PDO MySQL và MySQL.
-
-1. Tạo database theo schema trong `sql/task2.sql` sau khi rà soát và sửa các lỗi tên database/collation trong file SQL nếu có.
-2. Tạo tài khoản MySQL riêng cho ứng dụng, chỉ cấp quyền cần thiết trên database dự án. Không dùng root trong cấu hình ứng dụng.
-3. Tạo file `backend/.env` từ cấu hình mẫu nội bộ:
+Yêu cầu PHP có PDO MySQL và MySQL Server. Tạo database theo schema trong `sql/task2.sql`, sau đó tạo `backend/.env`:
 
 ```ini
 DB_HOST=127.0.0.1
@@ -203,37 +89,22 @@ DB_USER=your_app_user
 DB_PASSWORD=your_database_password
 ```
 
-4. Đảm bảo `backend/.env` không được commit. File này đã được đưa vào `.gitignore`.
-5. Chạy PHP development server từ thư mục gốc:
+Chạy PHP development server từ thư mục gốc:
 
 ```bash
 php -S 127.0.0.1:8000 -t backend/public
 ```
 
-6. Kiểm tra kết nối database:
+Kiểm tra kết nối:
 
 ```bash
 curl -i http://127.0.0.1:8000/health.php
 ```
 
-Endpoint health chỉ kiểm tra kết nối database. Luồng đăng ký hiện nằm trong controller/service nhưng cần hoàn thiện định tuyến và kiểm thử trước khi coi là API hoạt động ổn định.
+## Lưu ý bảo mật
 
-## 10. Cảnh báo bảo mật quan trọng
-
-- **Không commit `.env`, mật khẩu database, secret, API key hoặc dữ liệu người dùng.**
-- Repository hiện có file SQL tạo tài khoản DB cần được rà soát vì từng chứa thông tin xác thực dạng plaintext. Hãy thay/thu hồi credential đã lộ, loại bỏ giá trị thật khỏi file và Git history; không chỉ xóa ở commit mới nhất.
-- Không dùng tài khoản MySQL root cho ứng dụng web.
-- Không dùng dữ liệu demo localStorage để kiểm thử với mật khẩu hoặc thông tin cá nhân thật.
-- Chưa triển khai đầy đủ authentication, authorization, CSRF và các kiểm soát production; không đưa website lên môi trường công khai với dữ liệu thật cho đến khi hoàn thiện và kiểm thử các hạng mục này.
-
-## 11. Định hướng phát triển
-
-1. Hoàn thiện authentication và session an toàn.
-2. Xây dựng middleware xác thực và authorization phía server.
-3. Hoàn thiện API sản phẩm, gian hàng, giỏ hàng và đơn hàng.
-4. Tích hợp frontend với backend, loại bỏ dữ liệu mock khi chuyển sang chế độ thật.
-5. Bổ sung kiểm thử chức năng, kiểm thử bảo mật và triển khai có HTTPS.
-
----
-
-**Mục tiêu của dự án:** không chỉ xây dựng một website bán hàng có đầy đủ chức năng cơ bản, mà còn thực hành tư duy Secure by Design — xem xét xác thực, phân quyền, kiểm soát đầu vào, bảo vệ dữ liệu và kiểm thử bảo mật ngay trong quá trình phát triển.
+- Không commit `backend/.env`, mật khẩu DB, API key hoặc secret.
+- File `sql/tk_php.sql` từng chứa credential dạng plaintext. Cần thay/thu hồi credential đó và loại bỏ khỏi Git history; không chỉ xóa ở commit mới.
+- Không dùng root cho tài khoản DB của ứng dụng.
+- Không dùng dữ liệu demo/localStorage với mật khẩu hoặc thông tin cá nhân thật.
+- Dự án chưa hoàn thiện authentication, authorization và các kiểm soát production; chưa triển khai công khai cho dữ liệu thật.
