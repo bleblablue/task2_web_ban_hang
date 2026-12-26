@@ -1,17 +1,4 @@
-# Chợ Mây — Website bán hàng
 
-Dự án website thương mại điện tử của CLB Security. Mục tiêu là xây dựng các chức năng bán hàng cơ bản đồng thời thực hành **Secure by Design**: kiểm soát dữ liệu đầu vào, bảo vệ tài khoản, chống SQL Injection và ngăn leo thang đặc quyền.
-
-**Trạng thái:** Frontend demo đã có; backend PHP + MySQL đang phát triển. Frontend chưa tích hợp hoàn chỉnh với backend, chưa dùng cho dữ liệu thật.
-
-## Công nghệ
-
-- Frontend: React 18, Vite, React Router.
-- Backend: PHP, PDO.
-- Database: MySQL, InnoDB.
-- Trao đổi dữ liệu: HTTP/JSON (đang triển khai).
-
-## Đã làm được
 
 ### Chức năng
 
