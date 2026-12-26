@@ -70,14 +70,45 @@ Các biện pháp dưới đây đã có trong mã nguồn backend hiện tại,
 
 ## Chạy dự án
 
-### Frontend
+### 1. Chạy frontend trên máy local
+
+Yêu cầu **Node.js 20 trở lên** và npm.
 
 ```bash
+# 1. Đi vào thư mục frontend
+cd chomay-market-frontend
+
+# 2. Cài dependency
 npm install
+
+# 3. Chạy development server
 npm run dev
 ```
 
-### Backend
+Mở URL Vite hiển thị trên terminal, thường là `http://localhost:5173`.
+
+Build bản production và chạy thử:
+
+```bash
+npm run build
+npm run preview
+```
+
+**Cho máy khác trong cùng LAN truy cập:** chạy `npm run dev` (script đã cấu hình `--host 0.0.0.0`), lấy IP LAN của máy chạy frontend rồi truy cập `http://IP_MAY_CHU:5173`. Cần cho phép port 5173 qua firewall. Đây chỉ là frontend; backend và database có host/port riêng.
+
+### 2. Tài khoản demo
+
+| Loại tài khoản | Email | Mật khẩu |
+|---|---|---|
+| Admin (tài khoản duy nhất được seed) | `admin@chomay.local` | `Admin123!` |
+| Người mua | `buyer@chomay.local` | `Buyer123!` |
+| Người bán mẫu | `seller@chomay.local` | `Seller123!` |
+
+Tài khoản mới đăng ký từ giao diện demo có role `user` và `isSeller = false`. Đăng nhập bằng tài khoản người mua, vào **Hồ sơ cá nhân → Kích hoạt gian hàng** để chuyển sang giao diện người bán.
+
+> Đây là tài khoản phục vụ demo, không sử dụng các mật khẩu này cho môi trường thật. Role và trạng thái seller ở frontend demo không thay thế việc kiểm tra phân quyền tại backend.
+
+### 3. Chạy backend
 
 Yêu cầu PHP có PDO MySQL và MySQL Server. Tạo database theo schema trong `sql/task2.sql`, sau đó tạo `backend/.env`:
 
