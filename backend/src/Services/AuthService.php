@@ -2,7 +2,7 @@
 declare(strict_types=1);
 //kiểm tra dữ liệu, email, lưu tài khoản vào db
 //class này chỉ kiểm tra chứ không nhận hya gửi http
-final class AUthService{
+final class AuthService{
     private PDO $pdo; // pdo được truyền vào từ bên ngoài, service này k phải tự tạo kết nối, tránh rủi ro bảo mật leo thang quyền
     //contructor
     public function __construct(PDO $pdo){
